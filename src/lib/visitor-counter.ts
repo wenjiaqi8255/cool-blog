@@ -1,14 +1,25 @@
-import { Redis } from '@upstash/redis';
+import { Redis } from '@upstash/redis/cloudflare';
+import { getSecret } from 'astro:env/server';
 
 const COUNTER_KEY = 'visitor_count';
-const CACHE_TTL = 60; // Cache for 60 seconds
+const CACHE_TTL = 60;
 
-// Lazy-initialize Redis client only when configured
 let redis: Redis | null = null;
 
+function getEnvVar(key: string): string | undefined {
+  const value = getSecret(key);
+  if (value) return value;
+
+  if (typeof process !== 'undefined' && process.env?.[key]) {
+    return process.env[key];
+  }
+
+  return undefined;
+}
+
 function getRedisClient(): Redis | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = getEnvVar('UPSTASH_REDIS_REST_URL');
+  const token = getEnvVar('UPSTASH_REDIS_REST_TOKEN');
 
   if (!url || !token) {
     return null;
@@ -21,11 +32,8 @@ function getRedisClient(): Redis | null {
   return redis;
 }
 
-/**
- * Check if Redis is configured
- */
 export function isRedisConfigured(): boolean {
-  return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+  return Boolean(getEnvVar('UPSTASH_REDIS_REST_URL') && getEnvVar('UPSTASH_REDIS_REST_TOKEN'));
 }
 
 /**
