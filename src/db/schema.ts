@@ -20,7 +20,7 @@ export type ArticleStatusType = typeof ArticleStatus[keyof typeof ArticleStatus]
 export const articles = pgTable('articles', {
   id: serial('id').primaryKey(),
   title: text('title').notNull(),
-  slug: text('slug').notNull().unique(), // URL-safe identifier, unique constraint
+  slug: text('slug').notNull(), // URL-safe identifier (uniqueness enforced by partial index)
   date: timestamp('date').notNull(), // Publication date
   tags: text('tags').array(), // PostgreSQL array type for tags
   excerpt: text('excerpt'), // Short description for article cards

@@ -5,7 +5,7 @@
  */
 
 import type { Implementation } from '@modelcontextprotocol/sdk/types.js';
-import { createArticle, listArticles, getArticle, deleteArticle, updateArticleStatus } from './db.js';
+import { createArticle, listArticles, getArticle, deleteArticle, updateArticle } from './db.js';
 
 // Server info
 const serverInfo: Implementation = {
@@ -84,19 +84,23 @@ async function handleUpdateArticle(params: {
   body?: string;
 }) {
   try {
-    const { slug, status } = params;
-    if (status) {
-      const updated = await updateArticleStatus(slug, status);
-      if (!updated) {
+    const { slug, ...updates } = params;
+    const hasUpdates = Object.keys(updates).length > 0;
+    if (!hasUpdates) {
+      const article = await getArticle(slug);
+      if (!article) {
         return { success: false, message: `Article not found: ${slug}`, article: null };
       }
-      return { success: true, message: `Article "${slug}" status updated to "${status}"`, article: updated };
+      return { success: true, message: 'No updates provided', article };
     }
-    const article = await getArticle(slug);
-    if (!article) {
+
+    const updated = await updateArticle(slug, updates);
+    if (!updated) {
       return { success: false, message: `Article not found: ${slug}`, article: null };
     }
-    return { success: true, message: 'No updates provided', article };
+
+    const changedFields = Object.keys(updates).join(', ');
+    return { success: true, message: `Article "${slug}" updated (${changedFields})`, article: updated };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     return { success: false, message: `Failed to update article: ${message}` };
@@ -164,7 +168,7 @@ const tools = {
   update_article: {
     name: 'update_article',
     title: 'Update Article',
-    description: 'Update an article status from draft to published (or vice versa)',
+    description: 'Update an article by slug. Supports changing title, body, and status.',
     inputSchema: {
       type: 'object' as const,
       properties: {

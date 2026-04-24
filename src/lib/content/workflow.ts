@@ -6,7 +6,7 @@
 import { parseMarkdown, type ParsedArticle } from './parser';
 import { articleSchema, validateArticle } from './validator';
 import { generateSlug } from '../mcp/slugify';
-import { createArticle, updateArticleStatus, listDrafts as dbListDrafts, deleteArticle, getArticle } from '../mcp/db';
+import { createArticle, updateArticle, listDrafts as dbListDrafts, deleteArticle, getArticle } from '../mcp/db';
 
 /**
  * Processed article result with all metadata.
@@ -164,7 +164,7 @@ export async function publishDraft(
   slug: string
 ): Promise<{ success: boolean; article?: unknown; error?: string }> {
   try {
-    const article = await updateArticleStatus(slug, 'published');
+    const article = await updateArticle(slug, { status: 'published' });
 
     if (!article) {
       return {

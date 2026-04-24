@@ -143,12 +143,19 @@ export async function deleteArticle(slug: string): Promise<boolean> {
 }
 
 /**
- * Update article status (draft <-> published).
+ * Update an article's fields (title, body, status, etc.).
  * Returns updated article or null if not found or already soft-deleted.
  */
-export async function updateArticleStatus(
+export async function updateArticle(
   slug: string,
-  status: 'draft' | 'published'
+  updates: {
+    title?: string;
+    body?: string;
+    status?: 'draft' | 'published';
+    tags?: string[];
+    excerpt?: string;
+    image?: string;
+  }
 ): Promise<Article | null> {
   // Find the article (must not be soft-deleted)
   const existing = await db.query.articles.findFirst({
@@ -162,9 +169,17 @@ export async function updateArticleStatus(
     return null;
   }
 
-  // Update status
+  // Build update set — only include fields that were explicitly provided
+  const set: Record<string, unknown> = { updated_at: new Date() };
+  if (updates.title !== undefined) set.title = updates.title;
+  if (updates.body !== undefined) set.body = updates.body;
+  if (updates.status !== undefined) set.status = updates.status;
+  if (updates.tags !== undefined) set.tags = updates.tags;
+  if (updates.excerpt !== undefined) set.excerpt = updates.excerpt;
+  if (updates.image !== undefined) set.image = updates.image;
+
   const [updated] = await db.update(schema.articles)
-    .set({ status })
+    .set(set)
     .where(eq(schema.articles.slug, slug))
     .returning();
 
