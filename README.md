@@ -48,7 +48,7 @@
 ```bash
 git clone https://github.com/your-username/cool-blog.git
 cd cool-blog
-npm install
+ppnpm install
 ```
 
 ### 2. Configure Environment
@@ -73,7 +73,7 @@ MCP_API_KEY=ckb_your_generated_key
 ### 3. Run
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Visit `http://localhost:4321`
@@ -457,8 +457,8 @@ See [DEPLOYMENT.md](./DEPLOYMENT.md) for detailed instructions.
 ## Testing
 
 ```bash
-npm run test:unit    # Unit tests
-npm run test:e2e     # E2E tests
+pnpm test:unit    # Unit tests
+pnpm test:e2e     # E2E tests
 npm test             # All tests
 ```
 
