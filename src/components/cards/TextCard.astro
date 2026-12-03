@@ -5,11 +5,12 @@ interface Props {
   link?: string;
   variant?: 'light' | 'dark';
   metaTag?: string;
+  date?: string;
   // For modal trigger - when true, clicking opens modal instead of navigating
   isModalTrigger?: boolean;
 }
 
-const { title, body, link = '#', variant = 'light', metaTag, isModalTrigger = false } = Astro.props;
+const { title, body, link = '#', variant = 'light', metaTag, date, isModalTrigger = false } = Astro.props;
 
 // Determine if this should be a modal trigger
 const isModal = isModalTrigger || link === '#';
@@ -19,7 +20,10 @@ const isModal = isModalTrigger || link === '#';
   {isModal ? (
     <button type="button" class="card-trigger" aria-label={`View ${title}`}>
       <div class="top-row">
-        {metaTag && <span class="meta-tag">{metaTag}</span>}
+        <span class="meta-line">
+          {metaTag && <span class="meta-tag">{metaTag}</span>}
+          {date && <span class="date">{date}</span>}
+        </span>
         <span class="arrow-icon" aria-hidden="true">↗</span>
       </div>
       <h3 class="headline">{title}</h3>
@@ -28,7 +32,10 @@ const isModal = isModalTrigger || link === '#';
   ) : (
     <a href={link} class="card-link">
       <div class="top-row">
-        {metaTag && <span class="meta-tag">{metaTag}</span>}
+        <span class="meta-line">
+          {metaTag && <span class="meta-tag">{metaTag}</span>}
+          {date && <span class="date">{date}</span>}
+        </span>
         <span class="arrow-icon" aria-hidden="true">↗</span>
       </div>
       <h3 class="headline">{title}</h3>
@@ -102,6 +109,19 @@ const isModal = isModalTrigger || link === '#';
     letter-spacing: 0.1em;
     color: var(--color-ink-light);
     display: block;
+  }
+
+  .meta-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .date {
+    font-family: var(--font-family-mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--color-ink-light);
   }
 
   .headline {

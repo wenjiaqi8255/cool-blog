@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/layout/Header.astro';
+import Footer from '../../components/layout/Footer.astro';
+import { pages } from '../../config/content';
+import { getIssueByApprovalHash, listConfirmedSubscribers, updateIssue } from '../../lib/db';
+import { hashToken } from '../../lib/newsletter';
+import { sendBroadcast } from '../../lib/resend-audience';
+
+export const prerender = false;
+
+const token = Astro.url.searchParams.get('token') ?? '';
+let issue = token ? await getIssueByApprovalHash(await hashToken(token)) : null;
+let ok = false;
+let error = '';
+
+if (!issue) {
+  error = '这个批准链接无效或已过期。';
+}
+
+if (Astro.request.method === 'POST' && issue) {
+  const form = await Astro.request.formData();
+  const postedToken = String(form.get('token') ?? '');
+
+  const postedIssue = await getIssueByApprovalHash(await hashToken(postedToken));
+  if (!postedIssue) {
+    error = '批准链接无效。';
+  } else if (postedIssue.status === 'sent') {
+    error = '这一期已经发送过了。';
+    issue = postedIssue;
+  } else {
+    try {
+      issue = await updateIssue(postedIssue.id, {
+        status: 'approved',
+        approvedAt: new Date(),
+      });
+
+      const broadcastId = await sendBroadcast(postedIssue.subject, postedIssue.html);
+      const recipients = await listConfirmedSubscribers();
+
+      issue = await updateIssue(postedIssue.id, {
+        status: 'sent',
+        sentAt: new Date(),
+        resendBroadcastId: broadcastId,
+        recipientCount: recipients.length,
+      });
+      ok = true;
+    } catch (err) {
+      console.error('Broadcast send failed:', err);
+      await updateIssue(postedIssue.id, { status: 'failed' });
+      error = '发送失败。检查 Resend 配置后再试。';
+    }
+  }
+}
+---
+
+<BaseLayout title={`${pages.home.brandTitle} / 批准发刊`} description="批准并发送本期 newsletter" type="website">
+  <div class="layout-wrapper">
+    <Header currentPath="/newsletter/approve" brandTitle={pages.home.brandTitle} brandSubtitle={pages.home.brandSubtitle} />
+    <main class="main-content">
+      <div class="card">
+        <p class="eyebrow">NEWSLETTER APPROVAL</p>
+        <h1>{ok ? '已发送' : '批准这一期'}</h1>
+
+        {issue ? (
+          <>
+            <p class="subject">{issue.subject}</p>
+            <p class="meta">
+              包含 {issue.articleSlugs?.length ?? 0} 篇文章 · 状态：{issue.status}
+            </p>
+            {issue.status === 'sent' ? (
+              <p class="message">发送时间：{issue.sentAt ? new Date(issue.sentAt).toLocaleString('zh-CN') : '—'}</p>
+            ) : (
+              <>
+                <p class="message">确认内容没问题后，点下面的按钮。点了就会发给所有已确认订阅者。</p>
+                <form method="POST">
+                  <input type="hidden" name="token" value={token} />
+                  <button type="submit">批准并发送</button>
+                </form>
+              </>
+            )}
+          </>
+        ) : null}
+
+        {error && <p class="error">{error}</p>}
+        <a class="back" href="/">回首页</a>
+      </div>
+    </main>
+    <Footer currentPage="home" />
+  </div>
+</BaseLayout>
+
+<style>
+  .layout-wrapper {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .main-content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 560px;
+    padding: 48px 40px;
+    background: var(--color-card-light);
+    border-radius: 12px;
+  }
+
+  .eyebrow {
+    margin: 0 0 12px 0;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--color-ink-light);
+  }
+
+  h1 {
+    margin: 0 0 16px 0;
+    font-size: 32px;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+  }
+
+  .subject {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+
+  .meta,
+  .message {
+    margin: 0 0 20px 0;
+    color: var(--color-ink-gray);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .error {
+    margin: 16px 0;
+    color: #B42318;
+    font-size: 14px;
+  }
+
+  button {
+    padding: 12px 24px;
+    background: var(--color-ink-black);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .back {
+    display: inline-block;
+    margin-top: 28px;
+    color: var(--color-ink-gray);
+    font-size: 13px;
+  }
+
+  @media (max-width: 768px) {
+    .layout-wrapper { padding: 16px; }
+    .card { padding: 32px 24px; }
+    h1 { font-size: 26px; }
+  }
+</style>

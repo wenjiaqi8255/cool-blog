@@ -6,10 +6,9 @@
 
 import type { APIRoute } from 'astro';
 import { mcpServer } from '../../lib/mcp/server.js';
+import { getMcpApiKey } from '../../lib/env';
 
-const getApiKey = (): string | undefined => {
-  return process.env.MCP_API_KEY;
-};
+const getApiKey = (): string | undefined => getMcpApiKey();
 
 /**
  * Validate API key from Authorization header.

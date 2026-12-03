@@ -4,6 +4,7 @@ import ImageCard from '../cards/ImageCard.astro';
 import TextCard from '../cards/TextCard.astro';
 import TerminalCard from '../cards/TerminalCard.astro';
 import StatsCard from '../cards/StatsCard.astro';
+import RecentCard from '../cards/RecentCard.astro';
 
 interface Props {
   cards?: CardConfig[];
@@ -17,7 +18,8 @@ const cardComponents = {
   image: ImageCard,
   text: TextCard,
   terminal: TerminalCard,
-  stats: StatsCard
+  stats: StatsCard,
+  recent: RecentCard
 };
 ---
 

@@ -66,7 +66,10 @@ DATABASE_URL=postgresql://user:password@host/database?sslmode=require
 # Optional
 GITHUB_TOKEN=your_github_token
 RESEND_API_KEY=re_xxxxx
-RESEND_FROM_EMAIL=newsletter@yourdomain.com
+RESEND_FROM_EMAIL=newsletter@send.yourdomain.com
+RESEND_SEGMENT_ID=your_resend_segment_id
+NEWSLETTER_ADMIN_KEY=your_random_admin_key
+NEWSLETTER_PREVIEW_EMAIL=you@example.com
 MCP_API_KEY=ckb_your_generated_key
 ```
 

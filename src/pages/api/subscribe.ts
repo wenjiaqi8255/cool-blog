@@ -1,19 +1,27 @@
 import type { APIRoute } from 'astro';
 import { z } from 'zod';
-import { createSubscriber } from '../../lib/db';
-import { sendConfirmationEmail } from '../../lib/email';
-import { DUPLICATE_ERROR } from '../../lib/db';
-
-// Note: In production, add to astro.config.js:
-// routes: { extend: { include: [{ pattern: '/api/*' }] } }
+import { createPendingSubscriber } from '../../lib/db';
+import { EmailNotConfiguredError, sendConfirmationEmail } from '../../lib/email';
+import { createToken, hashToken } from '../../lib/newsletter';
+import { allowRequest, requestIp } from '../../lib/rate-limit';
+import { isEmailConfigured } from '../../lib/env';
 
 const subscribeSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
+  email: z.string().trim().toLowerCase().email('Please enter a valid email address'),
 });
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, site }) => {
+  let body: unknown;
   try {
-    const body = await request.json();
+    body = await request.json();
+  } catch {
+    return new Response(
+      JSON.stringify({ success: false, error: 'Invalid JSON body' }),
+      { status: 400, headers: { 'Content-Type': 'application/json' } }
+    );
+  }
+
+  try {
     const result = subscribeSchema.safeParse(body);
 
     if (!result.success) {
@@ -24,21 +32,49 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     const { email } = result.data;
+    const origin = site?.origin ?? new URL(request.url).origin;
 
-    await createSubscriber(email);
-    await sendConfirmationEmail(email);
+    const allowed = await allowRequest(`subscribe:ip:${requestIp(request)}`, 5, 600);
+    if (!allowed) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Too many requests. Try again later.' }),
+        { status: 429, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (!isEmailConfigured()) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Email is not configured yet' }),
+        { status: 503, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const confirmToken = createToken();
+    const unsubscribeToken = createToken();
+
+    await createPendingSubscriber(
+      email,
+      await hashToken(confirmToken),
+      await hashToken(unsubscribeToken)
+    );
+
+    const confirmUrl = `${origin}/newsletter/confirm?token=${encodeURIComponent(confirmToken)}`;
+    const unsubscribeUrl = `${origin}/newsletter/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
+
+    await sendConfirmationEmail(email, confirmUrl, unsubscribeUrl);
 
     return new Response(
-      JSON.stringify({ success: true, message: 'Successfully subscribed' }),
+      JSON.stringify({
+        success: true,
+        message: 'Check your inbox for the confirmation link',
+      }),
       { status: 201, headers: { 'Content-Type': 'application/json' } }
     );
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : String(error);
-
-    if (message === DUPLICATE_ERROR) {
+    if (error instanceof EmailNotConfiguredError) {
       return new Response(
-        JSON.stringify({ success: false, error: 'This email is already subscribed' }),
-        { status: 409, headers: { 'Content-Type': 'application/json' } }
+        JSON.stringify({ success: false, error: 'Email is not configured yet' }),
+        { status: 503, headers: { 'Content-Type': 'application/json' } }
       );
     }
 

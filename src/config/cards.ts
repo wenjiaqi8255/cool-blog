@@ -1,7 +1,7 @@
 /**
  * Card Configuration Types
  */
-export type CardType = 'image' | 'text' | 'terminal' | 'stats';
+export type CardType = 'image' | 'text' | 'terminal' | 'stats' | 'recent';
 export type CardVariant = 'light' | 'dark';
 export type CardSpan = 1 | 2 | 4;
 

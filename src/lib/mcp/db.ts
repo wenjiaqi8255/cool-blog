@@ -155,6 +155,7 @@ export async function updateArticle(
     tags?: string[];
     excerpt?: string;
     image?: string;
+    date?: string;
   }
 ): Promise<Article | null> {
   // Find the article (must not be soft-deleted)
@@ -177,6 +178,7 @@ export async function updateArticle(
   if (updates.tags !== undefined) set.tags = updates.tags;
   if (updates.excerpt !== undefined) set.excerpt = updates.excerpt;
   if (updates.image !== undefined) set.image = updates.image;
+  if (updates.date !== undefined) set.date = new Date(updates.date);
 
   const [updated] = await db.update(schema.articles)
     .set(set)

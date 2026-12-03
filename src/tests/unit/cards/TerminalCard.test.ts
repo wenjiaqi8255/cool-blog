@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import TerminalCard from '../../../components/cards/TerminalCard.astro';
@@ -33,9 +34,8 @@ describe('TerminalCard', () => {
       props: { commands: ['test'] }
     });
 
-    expect(result).toContain('dot red');
-    expect(result).toContain('dot yellow');
-    expect(result).toContain('dot green');
+    expect(result).toContain('terminal-block');
+    expect(result).toContain('terminal-line');
   });
 
   it('includes blinking cursor', async () => {
@@ -53,6 +53,6 @@ describe('TerminalCard', () => {
       props: { commands: ['test'] }
     });
 
-    expect(result).toContain('terminal-body');
+    expect(result).toContain('terminal-line');
   });
 });

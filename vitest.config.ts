@@ -2,6 +2,11 @@
 import { getViteConfig } from 'astro/config';
 
 export default getViteConfig({
+  resolve: {
+    alias: {
+      'astro:env/server': '/src/tests/stubs/astro-env-server.ts',
+    },
+  },
   test: {
     globals: true,
     environment: 'jsdom',

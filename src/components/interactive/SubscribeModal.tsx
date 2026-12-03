@@ -6,9 +6,6 @@ export default function SubscribeModal() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
-  const [isResending, setIsResending] = useState(false);
-  const [resendSuccess, setResendSuccess] = useState(false);
-  const [subscribedEmail, setSubscribedEmail] = useState('');
   const modalRef = useRef<HTMLDivElement>(null);
 
   // Close on Escape key
@@ -74,7 +71,6 @@ export default function SubscribeModal() {
     setEmail('');
     setError('');
     setSuccess(false);
-    setResendSuccess(false);
   };
 
   const handleOverlayClick = (e: React.MouseEvent) => {
@@ -112,40 +108,12 @@ export default function SubscribeModal() {
         throw new Error(data.error || 'Subscription failed. Please try again.');
       }
 
-      setSubscribedEmail(email);
       setSuccess(true);
       setEmail('');
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleResendConfirmation = async () => {
-    if (!subscribedEmail) return;
-
-    setIsResending(true);
-    setResendSuccess(false);
-
-    try {
-      const response = await fetch('/api/resend', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: subscribedEmail }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to resend');
-      }
-
-      setResendSuccess(true);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
-    } finally {
-      setIsResending(false);
     }
   };
 
@@ -178,31 +146,17 @@ export default function SubscribeModal() {
 
             <div className="modal-header">
               <h2 id="modal-title" className="modal-title">
-                Subscribe to the newsletter
+                订阅新文章
               </h2>
               <p className="modal-description">
-                Get the latest articles and updates delivered to your inbox.
+                有新文章和阶段更新时，发到你的邮箱。不会每天发。
               </p>
             </div>
 
             {success ? (
               <div className="success-content">
-                <p className="success-title">You are subscribed!</p>
-                <p className="success-subtext">Check your inbox for a confirmation email.</p>
-                {resendSuccess ? (
-                  <p className="resend-confirm">Confirmation email resent!</p>
-                ) : isResending ? (
-                  <p className="resend-loading">Sending...</p>
-                ) : (
-                  <button
-                    type="button"
-                    className="resend-button"
-                    onClick={handleResendConfirmation}
-                    disabled={isResending}
-                  >
-                    Resend confirmation email
-                  </button>
-                )}
+                <p className="success-title">确认邮件已发送</p>
+                <p className="success-subtext">去邮箱点一下确认按钮，订阅才生效。</p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="modal-form">
@@ -222,7 +176,7 @@ export default function SubscribeModal() {
                   className="modal-submit"
                   disabled={isSubmitting || !email}
                 >
-                  {isSubmitting ? 'Subscribing...' : 'Subscribe'}
+                  {isSubmitting ? '发送中...' : '订阅'}
                 </button>
               </form>
             )}

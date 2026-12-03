@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/layout/Header.astro';
+import Footer from '../../components/layout/Footer.astro';
+import { pages } from '../../config/content';
+import { unsubscribeSubscriber } from '../../lib/db';
+import { hashToken } from '../../lib/newsletter';
+import { syncResendContact } from '../../lib/resend-audience';
+
+export const prerender = false;
+
+const token = Astro.url.searchParams.get('token') ?? '';
+let ok = false;
+let message = '退订后不会再收到新文章邮件。';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const postedToken = String(form.get('token') ?? '');
+
+  if (!postedToken) {
+    message = '退订链接不完整，请回到邮件里重新点一次。';
+  } else {
+    const subscriber = await unsubscribeSubscriber(await hashToken(postedToken));
+    if (subscriber) {
+      ok = true;
+      message = '已经退订。你的邮箱不会再收到新文章邮件。';
+      await syncResendContact(subscriber.email, true);
+    } else {
+      message = '这个退订链接已经用过或已失效。';
+    }
+  }
+}
+---
+
+<BaseLayout title={`${pages.home.brandTitle} / 退订`} description="退订温嘉琪的博客邮件" type="website">
+  <div class="layout-wrapper">
+    <Header currentPath="/newsletter/unsubscribe" brandTitle={pages.home.brandTitle} brandSubtitle={pages.home.brandSubtitle} />
+    <main class="main-content">
+      <div class="card">
+        <p class="eyebrow">NEWSLETTER</p>
+        <h1>{ok ? '已退订' : '退订'}</h1>
+        <p class="message">{message}</p>
+
+        {!ok && token && (
+          <form method="POST">
+            <input type="hidden" name="token" value={token} />
+            <button type="submit">确认退订</button>
+          </form>
+        )}
+
+        <a class="back" href="/">回首页</a>
+      </div>
+    </main>
+    <Footer currentPage="home" />
+  </div>
+</BaseLayout>
+
+<style>
+  .layout-wrapper {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .main-content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 520px;
+    padding: 48px 40px;
+    background: var(--color-card-light);
+    border-radius: 12px;
+  }
+
+  .eyebrow {
+    margin: 0 0 12px 0;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--color-ink-light);
+  }
+
+  h1 {
+    margin: 0 0 16px 0;
+    font-size: 32px;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+  }
+
+  .message {
+    margin: 0 0 28px 0;
+    color: var(--color-ink-gray);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  button {
+    padding: 12px 24px;
+    background: var(--color-ink-black);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .back {
+    display: inline-block;
+    margin-top: 28px;
+    color: var(--color-ink-gray);
+    font-size: 13px;
+  }
+
+  @media (max-width: 768px) {
+    .layout-wrapper { padding: 16px; }
+    .card { padding: 32px 24px; }
+    h1 { font-size: 26px; }
+  }
+</style>

@@ -1,29 +1,23 @@
 import rss from '@astrojs/rss';
-import { getCollection } from 'astro:content';
+import { listPublishedArticles } from '../lib/articles';
+import { pages } from '../config/content';
 
 export async function GET(context) {
-  const articles = await getCollection('articles', ({ data }) => !data.draft);
+  const articles = await listPublishedArticles();
 
   const items = articles.map((article) => ({
-    title: article.data.title,
-    pubDate: article.data.date,
-    description: article.data.excerpt,
-    link: `/articles/${article.id}/`,
+    title: article.title,
+    pubDate: article.date,
+    description: article.excerpt || '',
+    link: `/articles/${article.slug}`,
     content: article.body,
-    customData: article.data.coverImage
-      ? `<media:content
-          url="${article.data.coverImage}"
-          type="image/jpeg"
-          medium="image"
-        />`
-      : undefined,
   }));
 
   return rss({
-    title: 'KERNEL_PANIC / ARCHITECTURE & SYSTEMS',
-    description: 'Computing as craft — Technical writing and portfolio',
+    title: pages.home.brandTitle,
+    description: pages.home.description,
     site: context.site,
     items,
-    customData: '<language>en-us</language>',
+    customData: '<language>zh-cn</language>',
   });
 }

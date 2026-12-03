@@ -1,4 +1,6 @@
 ---
+import { estimateReadingMinutes } from '../../lib/reading-time';
+
 interface Props {
   article: {
     id: number;
@@ -14,9 +16,8 @@ interface Props {
 const { article } = Astro.props;
 const { id: _id, title, slug, date, tags, excerpt, body } = article;
 
-// Calculate reading time: words / 200 WPM
-const wordCount = body ? body.split(/\s+/).length : 0;
-const readingTime = Math.max(1, Math.ceil(wordCount / 200));
+// Calculate reading time: CJK characters + Latin words
+const readingTime = Math.max(1, estimateReadingMinutes(body));
 
 // Format date as YYYY-MM-DD
 const formattedDate = date.toISOString().split('T')[0];

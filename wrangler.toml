@@ -1,10 +1,18 @@
 name = "cool-blog"
 compatibility_date = "2024-04-03"
+workers_dev = true
 
-# Assets binding with custom name to avoid conflicts
+# The custom domain is served through a Worker route because the hostname
+# still has legacy DNS records that prevent a direct custom-domain binding.
+routes = [
+  { pattern = "blog.wenjiaqi.top/*", zone_name = "wenjiaqi.top" }
+]
+
+# Assets binding must be named ASSETS: the Astro Cloudflare adapter
+# resolves missing/prerendered assets through env.ASSETS.
 [assets]
 directory = "./dist/client"
-binding = "STATIC_ASSETS"
+binding = "ASSETS"
 
 # This configuration is for Cloudflare Workers deployment
 # Build command: DEPLOY_PLATFORM=cloudflare npm run build

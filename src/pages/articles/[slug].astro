@@ -1,10 +1,15 @@
 ---
 import { pages, type PageKey } from '../../config/content';
-import { getPublishedArticleBySlug } from '../../lib/articles';
+import { getPublishedArticleBySlug, listSeriesArticles, type Article } from '../../lib/articles';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/layout/Header.astro';
 import Footer from '../../components/layout/Footer.astro';
 import MarkdownIt from 'markdown-it';
+import markdownItHighlightjs from 'markdown-it-highlightjs';
+import hljs from 'highlight.js';
+import 'highlight.js/styles/github-dark.css';
+import { estimateReadingMinutes } from '../../lib/reading-time';
+import { normalizeBodyImages } from '../../lib/images';
 
 // Enable SSR mode
 export const prerender = false;
@@ -18,14 +23,26 @@ if (!slug) {
 const article = await getPublishedArticleBySlug(slug);
 
 if (!article) {
-  return Astro.redirect('/404');
+  Astro.response.status = 404;
+  return Astro.rewrite('/404');
 }
 
 const { title, date, tags, excerpt, body } = article;
 
+// Series navigation: only published parts up to today are listed.
+let seriesParts: Article[] = [];
+let seriesIndex = -1;
+if (article.series) {
+  seriesParts = await listSeriesArticles(article.series);
+  seriesIndex = seriesParts.findIndex((part) => part.id === article.id);
+}
+const previousPart = seriesIndex > 0 ? seriesParts[seriesIndex - 1] : null;
+const nextPart = seriesIndex >= 0 && seriesIndex < seriesParts.length - 1
+  ? seriesParts[seriesIndex + 1]
+  : null;
+
 // Calculate reading time
-const wordCount = body ? body.split(/\s+/).length : 0;
-const readingTime = Math.max(1, Math.ceil(wordCount / 200));
+const readingTime = Math.max(1, estimateReadingMinutes(body));
 
 // Format date as "March 31, 2026"
 const formattedDate = new Intl.DateTimeFormat('en-US', {
@@ -40,18 +57,47 @@ const md = new MarkdownIt({
   linkify: true,
   typographer: true
 });
-const renderedContent = md.render(body);
+// Bare filenames like SUMMARY.md look like domains to linkify; keep them as text.
+md.linkify.set({ fuzzyLink: false });
+md.use(markdownItHighlightjs, { hljs, auto: false });
+const renderedContent = md.render(normalizeBodyImages(body, article.slug));
 
 const currentPath = Astro.url.pathname;
 const currentPageKey: PageKey = 'articles';
+
+const siteOrigin = (Astro.site ?? new URL('https://blog.wenjiaqi.top')).origin;
+const articleUrl = `${siteOrigin}/articles/${article.slug}`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description: excerpt || title,
+  datePublished: date.toISOString(),
+  dateModified: article.updated_at.toISOString(),
+  mainEntityOfPage: articleUrl,
+  url: articleUrl,
+  image: `${siteOrigin}/og/${article.slug}.svg`,
+  author: {
+    '@type': 'Person',
+    name: pages.home.authorName || 'WEN',
+  },
+  publisher: {
+    '@type': 'Person',
+    name: pages.home.authorName || 'WEN',
+  },
+  keywords: (tags ?? []).join(', '),
+};
+const jsonLdSafe = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 ---
 
 <BaseLayout
   title={`${pages.home.brandTitle} / ${title}`}
   description={excerpt || title}
   type="article"
+  articleDate={date}
   image={`/og/${article.slug}.svg`}
 >
+  <script type="application/ld+json" set:html={jsonLdSafe} />
   <div class="layout-wrapper">
     <Header
       currentPath={currentPath}
@@ -65,7 +111,7 @@ const currentPageKey: PageKey = 'articles';
           <div class="article-meta">
             <span class="reading-time">{readingTime} min read</span>
             <span class="separator">·</span>
-            <time datetime={formattedDate}>{formattedDate}</time>
+            <time datetime={date.toISOString()}>{formattedDate}</time>
             {tags && tags.length > 0 && (
               <>
                 <span class="separator">·</span>
@@ -76,6 +122,28 @@ const currentPageKey: PageKey = 'articles';
         </header>
 
         <div class="article-body" set:html={renderedContent} />
+
+        {seriesParts.length > 1 && seriesIndex >= 0 && (
+          <nav class="series-nav" aria-label="系列导航">
+            <p class="series-label">
+              系列：{article.series} · 第 {seriesIndex + 1} / {seriesParts.length} 篇
+            </p>
+            <div class="series-links">
+              {previousPart ? (
+                <a class="series-link" href={`/articles/${previousPart.slug}`}>
+                  <span class="series-direction">上一篇</span>
+                  <span>{previousPart.title}</span>
+                </a>
+              ) : <span />}
+              {nextPart ? (
+                <a class="series-link series-next" href={`/articles/${nextPart.slug}`}>
+                  <span class="series-direction">下一篇</span>
+                  <span>{nextPart.title}</span>
+                </a>
+              ) : <span />}
+            </div>
+          </nav>
+        )}
       </article>
     </main>
     <Footer currentPage={currentPageKey} />
@@ -229,15 +297,15 @@ const currentPageKey: PageKey = 'articles';
   .article-body :global(code) {
     font-family: 'JetBrains Mono', monospace;
     font-size: 14px;
-    background: #1f1f1f;
+    background: #F0F0F0;
     color: #111111;
     padding: 2px 6px;
     border-radius: 4px;
   }
 
   .article-body :global(pre) {
-    background: #1f1f1f;
-    color: #111111;
+    background: #151515;
+    color: #E8E8E8;
     border-radius: 8px;
     padding: 24px;
     overflow-x: auto;
@@ -258,9 +326,9 @@ const currentPageKey: PageKey = 'articles';
     position: absolute;
     top: 8px;
     right: 8px;
-    background: rgba(0, 0, 0, 0.1);
-    border: 1px solid rgba(0, 0, 0, 0.15);
-    color: #666;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #CCCCCC;
     padding: 4px 8px;
     border-radius: 4px;
     font-size: 12px;
@@ -270,8 +338,8 @@ const currentPageKey: PageKey = 'articles';
   }
 
   .article-body :global(.copy-button:hover) {
-    background: rgba(0, 0, 0, 0.15);
-    color: #111;
+    background: rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
   }
 
   .article-body :global(.copy-button.copied) {
@@ -293,6 +361,54 @@ const currentPageKey: PageKey = 'articles';
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   }
 
+  .series-nav {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid #EEEEEE;
+  }
+
+  .series-label {
+    margin: 0 0 16px 0;
+    font-family: var(--font-family-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--color-ink-light);
+  }
+
+  .series-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .series-link {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    background: var(--color-card-light);
+    border-radius: 8px;
+    color: var(--color-ink-black);
+    text-decoration: none;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .series-link:hover {
+    background: var(--color-card-hover);
+  }
+
+  .series-next {
+    text-align: right;
+  }
+
+  .series-direction {
+    font-family: var(--font-family-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--color-ink-light);
+  }
+
   @media (max-width: 768px) {
     .layout-wrapper {
       padding: 16px;
@@ -304,6 +420,14 @@ const currentPageKey: PageKey = 'articles';
 
     .article-body {
       font-size: 15px;
+    }
+
+    .series-links {
+      grid-template-columns: 1fr;
+    }
+
+    .series-next {
+      text-align: left;
     }
   }
 </style>

@@ -33,7 +33,7 @@ export default function SearchInput({ eventName = 'search-change' }: SearchInput
       <input
         type="text"
         className="search-input"
-        placeholder="搜索文章标题或内容..."
+        placeholder="搜索标题、摘要或标签..."
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         aria-label="搜索文章"

@@ -4,6 +4,7 @@ interface Props {
   title?: string;
   subtitle?: string;
   metaTag?: string;
+  date?: string;
   link?: string;
   variant?: 'light' | 'dark';
   body?: string;
@@ -11,7 +12,7 @@ interface Props {
   isModalTrigger?: boolean;
 }
 
-const { image, title, subtitle, metaTag, link = '#', variant = 'light', body, isModalTrigger = false } = Astro.props;
+const { image, title, subtitle, metaTag, date, link = '#', variant = 'light', body, isModalTrigger = false } = Astro.props;
 
 // Determine if this should be a modal trigger (no valid link or explicit flag)
 const isModal = isModalTrigger || link === '#';
@@ -25,7 +26,10 @@ const isModal = isModalTrigger || link === '#';
       <button type="button" class="card-trigger" aria-label={`View ${title}`}>
         <img src={image} alt={title || 'Card image'} class="card-image" loading="lazy" decoding="async" />
         <div class="content-overlay">
-          {metaTag && <span class="meta-tag">{metaTag}</span>}
+          <div class="meta-row">
+            {metaTag && <span class="meta-tag">{metaTag}</span>}
+            {date && <span class="date">{date}</span>}
+          </div>
           {title && (
             <div class="title-wrapper">
               <h3 class="headline">{title}</h3>
@@ -38,7 +42,10 @@ const isModal = isModalTrigger || link === '#';
       <a href={link} class="card-link">
         <img src={image} alt={title || 'Card image'} class="card-image" loading="lazy" decoding="async" />
         <div class="content-overlay">
-          {metaTag && <span class="meta-tag">{metaTag}</span>}
+          <div class="meta-row">
+            {metaTag && <span class="meta-tag">{metaTag}</span>}
+            {date && <span class="date">{date}</span>}
+          </div>
           {title && (
             <div class="title-wrapper">
               <h3 class="headline">{title}</h3>
@@ -57,14 +64,20 @@ const isModal = isModalTrigger || link === '#';
     {isModal ? (
       <button type="button" class="card-trigger text-card-trigger">
         <span class="arrow-icon" aria-hidden="true">↗</span>
-        {metaTag && <span class="meta-tag">{metaTag}</span>}
+        <div class="meta-row">
+            {metaTag && <span class="meta-tag">{metaTag}</span>}
+            {date && <span class="date">{date}</span>}
+          </div>
         <h3 class="headline">{title}</h3>
         {body && <p class="copy">{body}</p>}
       </button>
     ) : (
       <a href={link} class="card-link">
         <span class="arrow-icon" aria-hidden="true">↗</span>
-        {metaTag && <span class="meta-tag">{metaTag}</span>}
+        <div class="meta-row">
+            {metaTag && <span class="meta-tag">{metaTag}</span>}
+            {date && <span class="date">{date}</span>}
+          </div>
         <h3 class="headline">{title}</h3>
         {body && <p class="copy">{body}</p>}
       </a>
@@ -125,6 +138,24 @@ const isModal = isModalTrigger || link === '#';
     color: rgba(255,255,255,0.8);
     margin-bottom: 16px;
     display: block;
+  }
+
+  .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .meta-row .meta-tag {
+    margin-bottom: 0;
+  }
+
+  .date {
+    font-family: var(--font-family-mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.6);
   }
 
   .title-wrapper {

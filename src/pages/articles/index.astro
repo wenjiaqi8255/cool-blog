@@ -6,13 +6,28 @@ import Header from '../../components/layout/Header.astro';
 import Footer from '../../components/layout/Footer.astro';
 import ArticleCard from '../../components/articles/ArticleCard.astro';
 import BentoGrid from '../../components/layout/BentoGrid.astro';
+import TagFilter from '../../components/articles/TagFilter';
+import SearchInput from '../../components/articles/SearchInput';
 
 const currentPath = Astro.url.pathname;
 const currentPageKey: PageKey = 'articles';
+const PAGE_SIZE = 12;
 
 // Fetch published articles from database
 const articles = await listPublishedArticles();
 const articleCount = articles.length;
+
+// Tag vocabulary comes from the data, not a hardcoded enum.
+const tagCounts = new Map<string, number>();
+for (const article of articles) {
+  for (const tag of article.tags ?? []) {
+    if (tag === 'featured') continue; // editorial flag, not a topic filter
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+const availableTags = [...tagCounts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .map(([tag]) => tag);
 ---
 
 <BaseLayout
@@ -40,20 +55,137 @@ const articleCount = articles.length;
           <p>Articles will appear here once published.</p>
         </div>
       ) : (
-        <div class="article-count">{articleCount} articles</div>
-      )}
+        <div class="article-filter-container" data-page-size={PAGE_SIZE}>
+          <div class="filter-header">
+            <TagFilter
+              client:load
+              availableTags={availableTags}
+              selectedTags={[]}
+            />
+            <SearchInput client:load />
+          </div>
 
-      {articleCount > 0 && (
-        <BentoGrid>
-          {articles.map((article) => (
-            <ArticleCard article={article} />
-          ))}
-        </BentoGrid>
+          <div class="article-count" id="article-count">{articleCount} 篇文章</div>
+
+          <div id="article-list-container">
+            <BentoGrid>
+              {articles.map((article, index) => (
+                <div
+                  class:list={['bento-card', 'col-span-1', 'article-item', index >= PAGE_SIZE && 'is-hidden']}
+                  data-slug={article.slug}
+                  data-tags={JSON.stringify(article.tags ?? [])}
+                  data-title={article.title}
+                  data-excerpt={article.excerpt ?? ''}
+                >
+                  <ArticleCard article={article} />
+                </div>
+              ))}
+            </BentoGrid>
+          </div>
+
+          <div id="no-results" class="no-results" hidden>
+            <p>没有找到匹配的文章</p>
+          </div>
+
+          <div id="load-more-container" class="load-more-container">
+            {articleCount > PAGE_SIZE && (
+              <button id="load-more-btn" type="button" class="load-more-button">
+                加载更多
+              </button>
+            )}
+          </div>
+        </div>
       )}
     </main>
     <Footer currentPage={currentPageKey} />
   </div>
 </BaseLayout>
+
+<script>
+  import { createSearchIndex, search, type ArticleSearchItem } from '../../lib/search';
+
+  const container = document.querySelector('.article-filter-container') as HTMLElement | null;
+  const listContainer = document.getElementById('article-list-container');
+  const noResults = document.getElementById('no-results');
+  const countLabel = document.getElementById('article-count');
+  const loadMoreContainer = document.getElementById('load-more-container');
+
+  if (container && listContainer) {
+    const pageSize = Number(container.dataset.pageSize || 12);
+    const items = Array.from(listContainer.querySelectorAll<HTMLElement>('.article-item'));
+
+    const indexItems: ArticleSearchItem[] = items.map((item) => ({
+      id: item.dataset.slug || '',
+      slug: item.dataset.slug || '',
+      title: item.dataset.title || '',
+      excerpt: item.dataset.excerpt || '',
+      content: '',
+      tags: JSON.parse(item.dataset.tags || '[]') as string[],
+      date: '',
+    }));
+
+    createSearchIndex(indexItems);
+
+    let selectedTags: string[] = [];
+    let query = '';
+    let displayed = pageSize;
+
+    function matchingItems(): HTMLElement[] {
+      const queryMatches = query.trim() ? new Set(search(query).map((result) => result.item.id)) : null;
+
+      return items.filter((item, index) => {
+        const itemTags = indexItems[index].tags;
+        const tagMatches = selectedTags.length === 0 || itemTags.some((tag) => selectedTags.includes(tag));
+        const textMatches = queryMatches ? queryMatches.has(indexItems[index].id) : true;
+        return tagMatches && textMatches;
+      });
+    }
+
+    function render(): void {
+      const matches = matchingItems();
+      const visible = new Set(matches.slice(0, displayed));
+
+      items.forEach((item) => {
+        item.classList.toggle('is-hidden', !visible.has(item));
+      });
+
+      if (countLabel) {
+        countLabel.textContent = `${matches.length} 篇文章`;
+      }
+
+      if (noResults) {
+        noResults.hidden = matches.length !== 0;
+      }
+
+      if (loadMoreContainer) {
+        const button = loadMoreContainer.querySelector<HTMLButtonElement>('.load-more-button');
+        const hasMore = matches.length > displayed;
+        if (button) button.hidden = !hasMore;
+      }
+    }
+
+    window.addEventListener('tag-filter-change', ((event: CustomEvent<string[]>) => {
+      selectedTags = event.detail;
+      displayed = pageSize;
+      render();
+    }) as EventListener);
+
+    window.addEventListener('search-change', ((event: CustomEvent<string>) => {
+      query = event.detail;
+      displayed = pageSize;
+      render();
+    }) as EventListener);
+
+    loadMoreContainer?.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).classList.contains('load-more-button')) {
+        displayed += pageSize;
+        render();
+      }
+    });
+
+    render();
+  }
+</script>
 
 <style>
   .layout-wrapper {
@@ -86,10 +218,58 @@ const articleCount = articles.length;
     max-width: 600px;
   }
 
+  .article-filter-container {
+    margin-top: 24px;
+  }
+
+  .filter-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
   .article-count {
     font-size: 14px;
     color: var(--color-ink-gray);
     margin-bottom: 16px;
+  }
+
+  .is-hidden {
+    display: none;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 80px 24px;
+    background: var(--color-card-light);
+    border-radius: 12px;
+    color: var(--color-ink-gray);
+    font-size: 16px;
+  }
+
+  .load-more-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+  }
+
+  .load-more-button {
+    padding: 12px 24px;
+    background: transparent;
+    border: 1px solid var(--color-ink-black);
+    color: var(--color-ink-black);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-radius: 8px;
+  }
+
+  .load-more-button:hover {
+    background: var(--color-ink-black);
+    color: white;
   }
 
   .empty-state {
@@ -112,6 +292,46 @@ const articleCount = articles.length;
     margin: 0;
   }
 
+  :global(.tag-filter) {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  :global(.tag-filter-label) {
+    font-size: 13px;
+    color: var(--color-ink-gray);
+  }
+
+  :global(.tag-pills) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  :global(.tag-pill) {
+    padding: 5px 10px;
+    border: 1px solid #DDDDDD;
+    background: transparent;
+    color: var(--color-ink-gray);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-radius: 16px;
+  }
+
+  :global(.tag-pill:hover) {
+    border-color: var(--color-ink-black);
+    color: var(--color-ink-black);
+  }
+
+  :global(.tag-pill.selected) {
+    background: var(--color-ink-black);
+    border-color: var(--color-ink-black);
+    color: white;
+  }
+
   @media (max-width: 768px) {
     .layout-wrapper {
       padding: 16px;
@@ -123,6 +343,10 @@ const articleCount = articles.length;
 
     .page-description {
       font-size: 16px;
+    }
+
+    .filter-header {
+      flex-direction: column;
     }
   }
 </style>

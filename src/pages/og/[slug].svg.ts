@@ -1,30 +1,28 @@
-import { getCollection } from "astro:content";
+import { getPublishedArticleBySlug } from '../../lib/articles';
 
-export const prerender = true;
+export const prerender = false;
 
-export async function getStaticPaths() {
-  const articles = await getCollection("articles", ({ data }) => {
-    return data.draft !== true;
-  });
+export async function GET({ params, site }: { params: { slug?: string }; site?: URL }) {
+  const slug = params.slug;
+  if (!slug) {
+    return new Response('Not found', { status: 404 });
+  }
 
-  return articles.map((article) => ({
-    params: { slug: article.id },
-    props: { entry: article },
-  }));
-}
+  const article = await getPublishedArticleBySlug(slug);
+  if (!article) {
+    return new Response('Not found', { status: 404 });
+  }
 
-export async function GET({ props }: { props: { entry: { id: string; data: { title: string; date: Date } } } }) {
-  const { entry } = props;
-  const title = entry.data.title;
-  const dateStr = entry.data.date.toISOString().split("T")[0];
+  const title = article.title;
+  const dateStr = article.date.toISOString().split('T')[0];
+  const host = site?.host ?? 'blog.wenjiaqi.top';
 
-  // Escape XML special characters in title
   const safeTitle = title
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
   const svgContent = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
@@ -36,22 +34,22 @@ export async function GET({ props }: { props: { entry: { id: string; data: { tit
   </defs>
   <rect width="1200" height="630" fill="url(#grad)"/>
   <g transform="translate(100, 80)">
-    <text x="0" y="0" font-family="monospace" font-size="18" font-weight="600" fill="#22c55e" letter-spacing="0.05em">KERNEL_PANIC</text>
-    <text x="1000" y="0" font-family="monospace" font-size="14" fill="#666666" text-anchor="end" letter-spacing="0.1em">ARCHITECTURE & SYSTEMS</text>
+    <text x="0" y="0" font-family="monospace" font-size="18" font-weight="600" fill="#22c55e" letter-spacing="0.05em">WENJIAQI</text>
+    <text x="1000" y="0" font-family="monospace" font-size="14" fill="#666666" text-anchor="end" letter-spacing="0.1em">BUILDING SOMETHING FUN</text>
   </g>
   <g transform="translate(100, 315)">
     <text x="500" y="0" font-family="monospace" font-size="48" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="middle">${safeTitle}</text>
   </g>
   <g transform="translate(100, 580)">
     <text x="0" y="0" font-family="monospace" font-size="16" fill="#888888">${dateStr}</text>
-    <text x="1000" y="0" font-family="monospace" font-size="16" font-weight="500" fill="#22c55e" text-anchor="end">kernelpanic.io</text>
+    <text x="1000" y="0" font-family="monospace" font-size="16" font-weight="500" fill="#22c55e" text-anchor="end">${host}</text>
   </g>
 </svg>`;
 
   return new Response(svgContent, {
     headers: {
-      "Content-Type": "image/svg+xml",
-      "Cache-Control": "public, max-age=31536000, immutable",
+      'Content-Type': 'image/svg+xml',
+      'Cache-Control': 'public, max-age=3600',
     },
   });
 }

@@ -1,11 +1,12 @@
 import type { APIRoute } from 'astro';
 
-export const GET: APIRoute = () => {
+export const GET: APIRoute = ({ site }) => {
+  const base = site?.origin ?? 'https://blog.wenjiaqi.top';
   return new Response(
     `User-agent: *
 Allow: /
 
-Sitemap: https://kernel-panic.dev/sitemap-index.xml`,
+Sitemap: ${base}/sitemap.xml`,
     {
       headers: {
         'Content-Type': 'text/plain'

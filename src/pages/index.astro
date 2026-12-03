@@ -6,8 +6,11 @@ import BentoGrid from '../components/layout/BentoGrid.astro';
 import Footer from '../components/layout/Footer.astro';
 import PortfolioModal from '../components/interactive/PortfolioModal';
 import LoadingAnimation from '../components/animations/LoadingAnimation.astro';
-import { listPortfolioArticlesCached, type Article } from '../lib/articles';
+import { listPortfolioArticlesCached, listPublishedArticles, type Article } from '../lib/articles';
 import { mapArticlesToCards, portfolioConfig } from '../config/portfolio';
+import { getRecentGithubActivity, type RecentGithubActivity } from '../lib/github';
+import { now } from '../config/now';
+import { normalizeBodyImages } from '../lib/images';
 import type { CardConfig } from '../config/cards';
 import { getVisitorCountCached, isRedisConfigured } from '../lib/visitor-counter';
 
@@ -24,13 +27,19 @@ if (currentPath.startsWith('/articles')) {
 // Fetch portfolio articles with caching
 let portfolioArticles: Article[] = [];
 let portfolioCards: CardConfig[] = [];
+let recentArticles: Article[] = [];
+let githubActivity: RecentGithubActivity | null = null;
+let loadError = false;
 
 try {
   portfolioArticles = await listPortfolioArticlesCached();
   portfolioCards = mapArticlesToCards(portfolioArticles, portfolioConfig);
+  const published = await listPublishedArticles();
+  recentArticles = published.slice(0, 3);
+  githubActivity = await getRecentGithubActivity();
 } catch (error) {
-  console.error('Failed to load portfolio articles:', error);
-  // Keep empty arrays to show loading animation
+  console.error('Failed to load home content:', error);
+  loadError = true;
 }
 
 // Fetch visitor count for stats card
@@ -38,8 +47,18 @@ const visitorCount = isRedisConfigured()
   ? await getVisitorCountCached()
   : null;
 
-// Add visitor stats card to the grid
+// Add recent activity, portfolio, and visitor stats cards to the grid
 const cards: CardConfig[] = [
+  {
+    id: 'recent',
+    type: 'recent',
+    span: 2,
+    props: {
+      articles: recentArticles,
+      github: githubActivity,
+      now
+    }
+  },
   ...portfolioCards,
   {
     id: 'visitor-stats',
@@ -70,7 +89,12 @@ const showAnimation = cards.length === 1; // Only stats card
     />
 
     <main class="bento-grid-container">
-      {showAnimation ? (
+      {loadError ? (
+        <div class="error-state">
+          <p>内容没有加载出来。</p>
+          <a href="/">重新加载</a>
+        </div>
+      ) : showAnimation ? (
         <LoadingAnimation />
       ) : (
         <BentoGrid cards={cards} />
@@ -85,6 +109,7 @@ const showAnimation = cards.length === 1; // Only stats card
     client:load
     articles={portfolioArticles.map((a) => ({
       ...a,
+      body: normalizeBodyImages(a.body, a.slug),
       date: a.date instanceof Date ? a.date.toISOString() : a.date
     }))}
   />
@@ -139,6 +164,24 @@ const showAnimation = cards.length === 1; // Only stats card
 
   .bento-grid-container {
     margin-top: 40px;
+  }
+
+  .error-state {
+    padding: 80px 24px;
+    text-align: center;
+    background: var(--color-card-light);
+    border-radius: 12px;
+    color: var(--color-ink-gray);
+  }
+
+  .error-state p {
+    margin: 0 0 16px 0;
+    font-size: 16px;
+  }
+
+  .error-state a {
+    color: var(--color-ink-black);
+    font-size: 14px;
   }
 
   @media (max-width: 768px) {

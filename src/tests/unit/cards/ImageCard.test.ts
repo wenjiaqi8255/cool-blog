@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import ImageCard from '../../../components/cards/ImageCard.astro';
@@ -25,7 +26,7 @@ describe('ImageCard', () => {
       }
     });
 
-    expect(result).toContain('image-wrapper');
+    expect(result).toContain('card-image');
     expect(result).toContain('<img');
   });
 

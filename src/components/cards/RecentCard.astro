@@ -1,0 +1,181 @@
+---
+import type { RecentGithubActivity } from '../../lib/github';
+
+interface RecentArticle {
+  title: string;
+  slug: string;
+  date: Date | string;
+  excerpt?: string | null;
+}
+
+interface Props {
+  articles: RecentArticle[];
+  github?: RecentGithubActivity | null;
+  now?: { text: string; updatedAt: string };
+}
+
+const { articles = [], github = null, now } = Astro.props;
+
+function formatDate(value: Date | string): string {
+  const date = value instanceof Date ? value : new Date(value);
+  return date.toISOString().slice(0, 10);
+}
+---
+
+<div class="card recent-card">
+  <div class="top-row">
+    <span class="meta-tag">RECENT</span>
+    <span class="arrow-icon" aria-hidden="true">↗</span>
+  </div>
+
+  {now && (
+    <p class="now">
+      <span class="now-label">现在</span>
+      {now.text}
+    </p>
+  )}
+
+  <ul class="article-list">
+    {articles.map((article) => (
+      <li>
+        <a href={`/articles/${article.slug}`}>
+          <span class="article-date">{formatDate(article.date)}</span>
+          <span class="article-title">{article.title}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  {github && (
+    <a
+      class="github-line"
+      href={`https://github.com/${github.repo}`}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <span class="dot" aria-hidden="true"></span>
+      最近提交：{github.repo} · {formatDate(github.createdAt)}
+    </a>
+  )}
+</div>
+
+<style>
+  .card {
+    background: var(--color-card-light);
+    padding: 32px;
+    min-height: 320px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.4s var(--ease-out);
+  }
+
+  .card:hover {
+    background: var(--color-card-hover);
+  }
+
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+
+  .meta-tag {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-ink-light);
+  }
+
+  .arrow-icon {
+    font-size: 14px;
+    color: var(--color-ink-black);
+  }
+
+  .now {
+    margin: 0 0 20px 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-ink-gray);
+  }
+
+  .now-label {
+    display: inline-block;
+    margin-right: 8px;
+    font-family: var(--font-family-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--color-ink-light);
+    text-transform: uppercase;
+  }
+
+  .article-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .article-list a {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    gap: 12px;
+    align-items: baseline;
+    color: var(--color-ink-black);
+    text-decoration: none;
+  }
+
+  .article-list a:hover .article-title {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .article-date {
+    font-family: var(--font-family-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--color-ink-light);
+  }
+
+  .article-title {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .github-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-family-mono);
+    font-size: 11px;
+    color: var(--color-ink-gray);
+    text-decoration: none;
+  }
+
+  .github-line:hover {
+    color: var(--color-ink-black);
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #22c55e;
+  }
+
+  @media (max-width: 768px) {
+    .card {
+      padding: 24px;
+      min-height: auto;
+    }
+
+    .article-list a {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+  }
+</style>

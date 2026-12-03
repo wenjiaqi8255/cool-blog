@@ -82,6 +82,10 @@ async function handleUpdateArticle(params: {
   status?: 'draft' | 'published';
   title?: string;
   body?: string;
+  tags?: string[];
+  excerpt?: string;
+  image?: string;
+  date?: string;
 }) {
   try {
     const { slug, ...updates } = params;
@@ -168,7 +172,7 @@ const tools = {
   update_article: {
     name: 'update_article',
     title: 'Update Article',
-    description: 'Update an article by slug. Supports changing title, body, and status.',
+    description: 'Update an article by slug. Supports title, body, status, tags, excerpt, image, and date.',
     inputSchema: {
       type: 'object' as const,
       properties: {
@@ -176,6 +180,10 @@ const tools = {
         status: { type: 'string' as const, enum: ['draft', 'published'], description: 'New status' },
         title: { type: 'string' as const, description: 'New title' },
         body: { type: 'string' as const, description: 'New body' },
+        tags: { type: 'array' as const, items: { type: 'string' as const }, description: 'New tags' },
+        excerpt: { type: 'string' as const, description: 'New excerpt' },
+        image: { type: 'string' as const, description: 'New cover image URL' },
+        date: { type: 'string' as const, description: 'New publication date (ISO 8601)' },
       },
       required: ['slug'],
     },

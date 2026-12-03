@@ -1,6 +1,7 @@
 import { z } from 'zod/v4';
 import type { Article } from '../lib/articles';
 import type { CardConfig } from './cards';
+import { extractFirstImage, normalizeImagePath } from '../lib/images';
 
 /**
  * Portfolio Configuration Schema
@@ -115,7 +116,9 @@ export function mapArticleToCard(
   const isFeatured = article.tags?.includes(config.featuredTag) ?? false;
 
   // Determine image
-  const image = article.image || extractFirstImage(article.body);
+  const image = article.image
+    ? normalizeImagePath(article.image, article.slug)
+    : extractFirstImage(article.body, article.slug);
 
   // Determine card type
   const cardType = image ? 'image' : 'text';
@@ -171,25 +174,6 @@ export function mapArticleToCard(
 }
 
 /**
- * Extract first image URL from Markdown body
- *
- * Supports:
- * - Markdown images: ![alt](url)
- * - HTML images: <img src="url">
- */
-export function extractFirstImage(body: string): string | null {
-  // Markdown image: ![alt](url)
-  const mdMatch = body.match(/!\[.*?\]\((.*?)\)/);
-  if (mdMatch) return mdMatch[1];
-
-  // HTML image: <img src="url">
-  const htmlMatch = body.match(/<img.*?src=["'](.*?)["']/);
-  if (htmlMatch) return htmlMatch[1];
-
-  return null;
-}
-
-/**
  * Map all articles to card configurations
  */
 export function mapArticlesToCards(
@@ -221,6 +205,6 @@ export function mapArticlesToCards(
       // Then by date
       return new Date(b.date).getTime() - new Date(a.date).getTime();
     })
-    .slice(0, 12) // Max 12 articles in grid
+    .slice(0, 16) // Max 16 articles in grid (recent + stats also occupy cells)
     .map((article, index) => mapArticleToCard(article, config, index));
 }

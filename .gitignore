@@ -38,6 +38,15 @@ playwright/.cache/
 # Cloudflare
 .wrangler/
 
+# Local database snapshots and agent scratch files
+backups/
+.zcode/
+.claude/
+
+# Internal content operations and drafts (not for the public repo)
+docs/content/
+docs/plans/
+
 # Debug
 *.log
 

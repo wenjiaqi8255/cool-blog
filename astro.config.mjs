@@ -2,16 +2,61 @@ import { defineConfig, envField } from 'astro/config';
 import node from '@astrojs/node';
 import cloudflare from '@astrojs/cloudflare';
 import react from '@astrojs/react';
-import sitemap from '@astrojs/sitemap';
 
 const platform = process.env.DEPLOY_PLATFORM || 'node';
+const siteUrl = process.env.PUBLIC_SITE_URL || 'https://blog.wenjiaqi.top';
 
 export default defineConfig({
-  site: 'https://kernel-panic.dev',
+  site: siteUrl,
   output: 'server',
   env: {
     schema: {
       DATABASE_URL: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      RESEND_API_KEY: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      RESEND_FROM_EMAIL: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      RESEND_SEGMENT_ID: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      NEWSLETTER_ADMIN_KEY: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      NEWSLETTER_PREVIEW_EMAIL: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      MCP_API_KEY: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      GITHUB_TOKEN: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      UPSTASH_REDIS_REST_URL: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      UPSTASH_REDIS_REST_TOKEN: envField.string({
         context: 'server',
         access: 'secret',
         optional: true,
@@ -31,10 +76,6 @@ export default defineConfig({
   adapter: platform === 'cloudflare' ? cloudflare() : node({ mode: 'standalone' }),
   integrations: [
     react(),
-    sitemap({
-      filter: (page) => !page.includes('/draft/'),
-      customPages: ['/articles/'],
-    })
   ],
   vite: {
     envPrefix: 'PUBLIC_',

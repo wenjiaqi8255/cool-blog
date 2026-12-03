@@ -21,13 +21,13 @@ const {
   articleDate
 } = Astro.props;
 
-const siteUrl = 'https://kernel-panic.dev';
-const canonicalUrl = Astro.url.href;
-const ogImage = image ? `${siteUrl}${image}` : `${siteUrl}/og-default.png`;
+const siteUrl = (Astro.site ?? new URL('https://blog.wenjiaqi.top')).origin;
+const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
+const ogImage = image ? new URL(image, siteUrl).href : new URL('/og/default.svg', siteUrl).href;
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -36,11 +36,16 @@ const ogImage = image ? `${siteUrl}${image}` : `${siteUrl}/og-default.png`;
     <link rel="canonical" href={canonicalUrl} />
 
     <!-- Open Graph -->
+    <meta property="og:site_name" content="温嘉琪的博客" />
+    <meta property="og:locale" content="zh_CN" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonicalUrl} />
+    {type === 'article' && articleDate && (
+      <meta property="article:published_time" content={articleDate.toISOString()} />
+    )}
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />

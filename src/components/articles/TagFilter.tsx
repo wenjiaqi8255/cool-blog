@@ -6,10 +6,11 @@ interface TagFilterProps {
   eventName?: string;
 }
 
-const AVAILABLE_TAGS = ['ML', 'Systems', 'Tutorial', 'Project', 'Notes'] as const;
+const DEFAULT_TAGS = ['ML', 'Systems', 'Tutorial', 'Project', 'Notes'] as const;
 
-export default function TagFilter({ selectedTags, eventName = 'tag-filter-change' }: TagFilterProps) {
+export default function TagFilter({ availableTags, selectedTags, eventName = 'tag-filter-change' }: TagFilterProps) {
   const [localSelected, setLocalSelected] = useState<string[]>(selectedTags);
+  const tags = availableTags.length > 0 ? availableTags : [...DEFAULT_TAGS];
 
   const handleTagClick = (tag: string) => {
     const newSelected = localSelected.includes(tag)
@@ -24,7 +25,7 @@ export default function TagFilter({ selectedTags, eventName = 'tag-filter-change
     <div className="tag-filter">
       <label className="tag-filter-label">按标签筛选</label>
       <div className="tag-pills">
-        {AVAILABLE_TAGS.map((tag) => {
+        {tags.map((tag) => {
           const isSelected = localSelected.includes(tag);
           return (
             <button

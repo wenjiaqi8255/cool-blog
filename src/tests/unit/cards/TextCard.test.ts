@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import TextCard from '../../../components/cards/TextCard.astro';
@@ -30,7 +31,7 @@ describe('TextCard', () => {
       props: { title: 'Test' }
     });
 
-    expect(result).toContain('text-card');
+    expect(result).toContain('class="card');
   });
 
   it('applies dark variant when specified', async () => {

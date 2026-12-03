@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { execFileSync } from 'child_process';
+import { rmSync } from 'fs';
 
 // Read platform from environment variable, default to 'node'
 const platform = process.env.DEPLOY_PLATFORM || 'node';
@@ -18,6 +19,13 @@ try {
     stdio: 'inherit',
     env: { ...process.env, DEPLOY_PLATFORM: platform }
   });
+
+  // The Astro Cloudflare adapter copies .dev.vars into the build output for
+  // local preview. Never ship local secrets inside the worker bundle.
+  for (const file of ['dist/server/.dev.vars', 'dist/server/.prerender/.dev.vars']) {
+    rmSync(file, { force: true });
+  }
+
   console.log(`\n\x1b[32m%s\x1b[0m`, `[build] ✓ Build completed for ${platform}`);
 } catch (error) {
   console.error(`\n\x1b[31m%s\x1b[0m`, `[build] ✗ Build failed for ${platform}`);
