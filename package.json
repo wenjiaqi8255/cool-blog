@@ -14,7 +14,11 @@
     "deploy:preview": "DEPLOY_PLATFORM=cloudflare PUBLIC_SITE_URL=https://blog.wenjiaqi.top PUBLIC_IS_PERSONAL_SITE=true pnpm build && wrangler deploy --dry-run",
     "cf:login": "wrangler login",
     "cf:whoami": "wrangler whoami",
-    "migrate:notion": "tsx scripts/migrate-notion.ts"
+    "migrate:notion": "tsx scripts/migrate-notion.ts",
+    "covers:build": "tsx scripts/covers/build.ts",
+    "covers:build:all": "tsx scripts/covers/build.ts --map=all",
+    "check:covers": "dotenv -e .dev.vars -- tsx scripts/covers/check.ts",
+    "check:covers:strict": "dotenv -e .dev.vars -- tsx scripts/covers/check.ts --strict"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^13.1.8",
@@ -58,6 +62,7 @@
     "drizzle-kit": "^0.31.10",
     "happy-dom": "^17.0.0",
     "jsdom": "^26.0.0",
+    "sharp": "0.34.5",
     "tsx": "^4.21.0",
     "vitest": "^3.0.0",
     "wrangler": "4.78.0"

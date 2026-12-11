@@ -1,0 +1,144 @@
+---
+interface Props {
+  mode?: 'strip' | 'tile';
+  label?: string;
+  text?: string;
+  lines?: string[];
+  status?: string;
+  variant?: 'light' | 'dark';
+}
+
+const {
+  mode = 'strip',
+  label = 'NOW',
+  text = '',
+  lines = [],
+  status = '更新中',
+  variant = 'dark'
+} = Astro.props;
+---
+
+{mode === 'strip' ? (
+  <div class:list={['card', 'now-strip-card', variant]}>
+    <div class="now-strip">
+      <span class="toplabel-inline">{label}</span>
+      <span class="now-text">{text}</span>
+      <span class="now-arrow" aria-hidden="true">↗</span>
+    </div>
+  </div>
+) : (
+  <div class:list={['card', 'now-tile-card', variant]}>
+    <div class="toplabel">{label}</div>
+    <div class="now-tile-text">
+      {lines.map((line, index) => (
+        <>
+          {index > 0 && <br />}
+          {line}
+        </>
+      ))}
+    </div>
+    <div class="quiet-foot">{status}</div>
+  </div>
+)}
+
+<style>
+  .now-strip-card {
+    background: var(--color-ink-black);
+    color: var(--color-canvas-white);
+    padding: 0 36px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+
+  .now-strip-card.light {
+    background: var(--color-card-light);
+    color: var(--color-ink-black);
+  }
+
+  .now-strip {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    font-size: 18px;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    min-width: 0;
+  }
+
+  .toplabel-inline {
+    font-family: var(--font-family-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: #22c55e;
+    flex-shrink: 0;
+  }
+
+  .now-text {
+    min-width: 0;
+  }
+
+  .now-arrow {
+    margin-left: auto;
+    font-size: 14px;
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  .now-tile-card {
+    background: var(--color-ink-black);
+    color: var(--color-canvas-white);
+    padding: 28px 32px 28px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .now-tile-card.light {
+    background: var(--color-card-light);
+    color: var(--color-ink-black);
+  }
+
+  .toplabel {
+    font-family: var(--font-family-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #a3a3a3;
+  }
+
+  .now-tile-card.light .toplabel,
+  .now-tile-card.light .quiet-foot {
+    color: var(--color-ink-gray);
+  }
+
+  .now-tile-text {
+    font-size: 16px;
+    line-height: 1.4;
+    color: inherit;
+    margin: auto 0;
+  }
+
+  .quiet-foot {
+    font-family: var(--font-family-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: #a3a3a3;
+  }
+
+  @media (max-width: 768px) {
+    .now-strip-card {
+      padding: 24px;
+    }
+
+    .now-strip {
+      font-size: 16px;
+    }
+
+    .now-tile-card {
+      padding: 24px;
+    }
+  }
+</style>

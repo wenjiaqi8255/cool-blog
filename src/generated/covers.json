@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "covers": {
+    "hummy": {
+      "kind": "product",
+      "orientation": "landscape",
+      "alt": "Hummy 封面",
+      "fit": "cover",
+      "images": {
+        "1x1": "/images/covers/hummy/1x1.webp",
+        "2x1": "/images/covers/hummy/2x1.webp",
+        "1x2": "/images/covers/hummy/1x2.webp"
+      }
+    },
+    "liantou": {
+      "kind": "product",
+      "orientation": "landscape",
+      "alt": "练透 封面",
+      "fit": "cover",
+      "images": {
+        "1x1": "/images/covers/liantou/1x1.webp",
+        "2x1": "/images/covers/liantou/2x1.webp",
+        "1x2": "/images/covers/liantou/1x2.webp"
+      }
+    },
+    "honeymoney": {
+      "kind": "product",
+      "orientation": "landscape",
+      "alt": "HoneyMoney 封面",
+      "fit": "cover",
+      "images": {
+        "1x1": "/images/covers/honeymoney/1x1.webp",
+        "2x1": "/images/covers/honeymoney/2x1.webp",
+        "1x2": "/images/covers/honeymoney/1x2.webp"
+      }
+    },
+    "livelylearn": {
+      "kind": "product",
+      "orientation": "portrait",
+      "alt": "LivelyLearn 封面",
+      "fit": "cover",
+      "images": {
+        "1x1": "/images/covers/livelylearn/1x1.webp",
+        "2x1": "/images/covers/livelylearn/2x1.webp",
+        "1x2": "/images/covers/livelylearn/1x2.webp"
+      }
+    },
+    "manitodo": {
+      "kind": "product",
+      "orientation": "portrait",
+      "alt": "Manitodo 封面",
+      "fit": "cover",
+      "images": {
+        "1x1": "/images/covers/manitodo/1x1.webp",
+        "2x1": "/images/covers/manitodo/2x1.webp",
+        "1x2": "/images/covers/manitodo/1x2.webp"
+      }
+    },
+    "preference-finder": {
+      "kind": "product",
+      "orientation": "landscape",
+      "alt": "Preference Finder 封面",
+      "fit": "cover",
+      "images": {
+        "1x1": "/images/covers/preference-finder/1x1.webp",
+        "2x1": "/images/covers/preference-finder/2x1.webp",
+        "1x2": "/images/covers/preference-finder/1x2.webp"
+      }
+    },
+    "mabot": {
+      "kind": "product",
+      "orientation": "portrait",
+      "alt": "MaBot 封面",
+      "fit": "cover",
+      "images": {
+        "1x1": "/images/covers/mabot/1x1.webp",
+        "2x1": "/images/covers/mabot/2x1.webp",
+        "1x2": "/images/covers/mabot/1x2.webp"
+      }
+    },
+    "similarity-engine-ai": {
+      "kind": "product",
+      "orientation": "landscape",
+      "alt": "Similarity Engine 封面",
+      "fit": "cover",
+      "images": {
+        "1x1": "/images/covers/similarity-engine-ai/1x1.webp",
+        "2x1": "/images/covers/similarity-engine-ai/2x1.webp",
+        "1x2": "/images/covers/similarity-engine-ai/1x2.webp"
+      }
+    },
+    "vibetrip-x-cloudflare": {
+      "kind": "product",
+      "orientation": "portrait",
+      "alt": "VibeTrip 封面",
+      "fit": "cover",
+      "images": {
+        "1x1": "/images/covers/vibetrip-x-cloudflare/1x1.webp",
+        "2x1": "/images/covers/vibetrip-x-cloudflare/2x1.webp",
+        "1x2": "/images/covers/vibetrip-x-cloudflare/1x2.webp"
+      }
+    },
+    "game-attention-is-all-you-need": {
+      "kind": "product",
+      "orientation": "landscape",
+      "alt": "Attention Game 封面",
+      "fit": "cover",
+      "images": {
+        "1x1": "/images/covers/game-attention-is-all-you-need/1x1.webp",
+        "2x1": "/images/covers/game-attention-is-all-you-need/2x1.webp",
+        "1x2": "/images/covers/game-attention-is-all-you-need/1x2.webp"
+      }
+    },
+    "jobbai-read-between-the-lines": {
+      "kind": "product",
+      "orientation": "landscape",
+      "alt": "JobbAI 封面",
+      "fit": "cover",
+      "images": {
+        "1x1": "/images/covers/jobbai-read-between-the-lines/1x1.webp",
+        "2x1": "/images/covers/jobbai-read-between-the-lines/2x1.webp",
+        "1x2": "/images/covers/jobbai-read-between-the-lines/1x2.webp"
+      }
+    },
+    "betterdo-energy-first-productivity": {
+      "kind": "product",
+      "orientation": "landscape",
+      "alt": "BetterDo 封面",
+      "fit": "cover",
+      "images": {
+        "1x1": "/images/covers/betterdo-energy-first-productivity/1x1.webp",
+        "2x1": "/images/covers/betterdo-energy-first-productivity/2x1.webp",
+        "1x2": "/images/covers/betterdo-energy-first-productivity/1x2.webp"
+      }
+    },
+    "happenly-guided-experience": {
+      "kind": "product",
+      "orientation": "landscape",
+      "alt": "Happenly 封面",
+      "fit": "cover",
+      "images": {
+        "1x1": "/images/covers/happenly-guided-experience/1x1.webp",
+        "2x1": "/images/covers/happenly-guided-experience/2x1.webp",
+        "1x2": "/images/covers/happenly-guided-experience/1x2.webp"
+      }
+    },
+    "map-30-munich-rentals-in-10-minutes": {
+      "kind": "product",
+      "orientation": "landscape",
+      "alt": "Munich Map 封面",
+      "fit": "cover",
+      "images": {
+        "1x1": "/images/covers/map-30-munich-rentals-in-10-minutes/1x1.webp",
+        "2x1": "/images/covers/map-30-munich-rentals-in-10-minutes/2x1.webp",
+        "1x2": "/images/covers/map-30-munich-rentals-in-10-minutes/1x2.webp"
+      }
+    }
+  }
+}

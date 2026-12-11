@@ -18,7 +18,9 @@ test.describe('Navigation', () => {
   test('clicking Articles tab navigates to articles page', async ({ page }) => {
     await page.goto('/');
 
-    const articlesTab = page.getByRole('link', { name: 'Articles' });
+    // The homepage archive tile also exposes "ARTICLES" in its accessible name;
+    // target the header tab exactly to avoid a strict-mode collision.
+    const articlesTab = page.getByRole('link', { name: 'Articles', exact: true });
     await articlesTab.click();
 
     await expect(page).toHaveURL('/articles');
@@ -44,7 +46,7 @@ test.describe('Subscribe Modal', () => {
     const modal = page.getByRole('dialog');
     await expect(modal).toBeVisible();
 
-    const modalTitle = page.getByText('Subscribe to the newsletter');
+    const modalTitle = page.getByText('订阅新文章');
     await expect(modalTitle).toBeVisible();
   });
 

@@ -23,10 +23,7 @@ function formatDate(value: Date | string): string {
 ---
 
 <div class="card recent-card">
-  <div class="top-row">
-    <span class="meta-tag">RECENT</span>
-    <span class="arrow-icon" aria-hidden="true">↗</span>
-  </div>
+  <div class="toplabel">RECENT</div>
 
   {now && (
     <p class="now">
@@ -39,7 +36,7 @@ function formatDate(value: Date | string): string {
     {articles.map((article) => (
       <li>
         <a href={`/articles/${article.slug}`}>
-          <span class="article-date">{formatDate(article.date)}</span>
+          <time class="article-date">{formatDate(article.date)}</time>
           <span class="article-title">{article.title}</span>
         </a>
       </li>
@@ -54,7 +51,7 @@ function formatDate(value: Date | string): string {
       rel="noopener noreferrer"
     >
       <span class="dot" aria-hidden="true"></span>
-      最近提交：{github.repo} · {formatDate(github.createdAt)}
+      <span>最近提交：{github.repo} · {formatDate(github.createdAt)}</span>
     </a>
   )}
 </div>
@@ -62,11 +59,12 @@ function formatDate(value: Date | string): string {
 <style>
   .card {
     background: var(--color-card-light);
-    padding: 32px;
-    min-height: 320px;
+    padding: 72px 32px 28px;
     height: 100%;
     display: flex;
     flex-direction: column;
+    justify-content: flex-start;
+    position: relative;
     transition: background-color 0.4s var(--ease-out);
   }
 
@@ -74,27 +72,19 @@ function formatDate(value: Date | string): string {
     background: var(--color-card-hover);
   }
 
-  .top-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 20px;
-  }
-
-  .meta-tag {
+  .toplabel {
+    position: absolute;
+    left: 32px;
+    top: 28px;
+    font-family: var(--font-family-mono);
     font-size: 9px;
-    text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: var(--color-ink-light);
-  }
-
-  .arrow-icon {
-    font-size: 14px;
-    color: var(--color-ink-black);
+    text-transform: uppercase;
+    color: #737373;
   }
 
   .now {
-    margin: 0 0 20px 0;
+    margin: 0 0 18px 0;
     font-size: 14px;
     line-height: 1.6;
     color: var(--color-ink-gray);
@@ -106,18 +96,17 @@ function formatDate(value: Date | string): string {
     font-family: var(--font-family-mono);
     font-size: 10px;
     letter-spacing: 0.08em;
-    color: var(--color-ink-light);
+    color: #737373;
     text-transform: uppercase;
   }
 
   .article-list {
     list-style: none;
     padding: 0;
-    margin: 0 0 20px 0;
+    margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    flex: 1;
+    gap: 14px;
   }
 
   .article-list a {
@@ -136,22 +125,25 @@ function formatDate(value: Date | string): string {
 
   .article-date {
     font-family: var(--font-family-mono);
-    font-size: 10px;
+    font-size: 9px;
     letter-spacing: 0.04em;
-    color: var(--color-ink-light);
+    color: #737373;
   }
 
   .article-title {
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.4;
+    color: var(--color-ink-black);
   }
 
   .github-line {
+    margin-top: auto;
+    padding-top: 16px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     font-family: var(--font-family-mono);
-    font-size: 11px;
+    font-size: 10px;
     color: var(--color-ink-gray);
     text-decoration: none;
   }
@@ -165,12 +157,17 @@ function formatDate(value: Date | string): string {
     height: 6px;
     border-radius: 50%;
     background: #22c55e;
+    flex-shrink: 0;
   }
 
   @media (max-width: 768px) {
     .card {
-      padding: 24px;
-      min-height: auto;
+      padding: 58px 24px 24px;
+    }
+
+    .toplabel {
+      left: 24px;
+      top: 22px;
     }
 
     .article-list a {

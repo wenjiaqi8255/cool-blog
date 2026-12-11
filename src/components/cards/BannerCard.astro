@@ -1,0 +1,100 @@
+---
+interface Props {
+  title?: string;
+  metaTag?: string;
+  countText?: string;
+  link?: string;
+  variant?: 'light' | 'dark';
+}
+
+const {
+  title = '全部文章',
+  metaTag = 'ARCHIVE',
+  countText = '',
+  link = '/articles',
+  variant = 'light'
+} = Astro.props;
+---
+
+<a href={link} class:list={['card', 'banner-card', variant]}>
+  <div class="banner-left">
+    <h3 class="headline">{title}</h3>
+    {(metaTag || countText) && (
+      <div class="meta">
+        {metaTag && <span>{metaTag}</span>}
+        {countText && <span>{countText}</span>}
+      </div>
+    )}
+  </div>
+  <span class="arrow-icon" aria-hidden="true">↗</span>
+</a>
+
+<style>
+  .banner-card {
+    background: var(--color-card-light);
+    color: var(--color-ink-black);
+    padding: 0 32px;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    text-decoration: none;
+    transition: background-color 0.4s var(--ease-out);
+  }
+
+  .banner-card:hover {
+    background: var(--color-card-hover);
+  }
+
+  .banner-card.dark {
+    background: var(--color-ink-black);
+    color: var(--color-canvas-white);
+  }
+
+  .banner-left {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .headline {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 300;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+  }
+
+  .meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-family: var(--font-family-mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-gray);
+  }
+
+  .banner-card.dark .meta {
+    color: #a3a3a3;
+  }
+
+  .arrow-icon {
+    font-size: 14px;
+    opacity: 0.7;
+    transition: transform 0.3s var(--ease-out), opacity 0.3s var(--ease-out);
+  }
+
+  .banner-card:hover .arrow-icon {
+    transform: translate(4px, -4px);
+    opacity: 1;
+  }
+
+  @media (max-width: 768px) {
+    .banner-card {
+      padding: 24px;
+    }
+  }
+</style>

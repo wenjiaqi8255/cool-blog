@@ -1,0 +1,87 @@
+---
+interface Props {
+  label?: string;
+  lines?: string[];
+  source?: string;
+  variant?: 'light' | 'dark';
+}
+
+const {
+  label = 'MANIFESTO',
+  lines = ['COMPUTING', 'AS CRAFT.'],
+  source = 'WEN',
+  variant = 'light'
+} = Astro.props;
+---
+
+<div class:list={['card', 'quote-card', variant]}>
+  <div class="toplabel">{label}</div>
+  <div class="quote-body">
+    <blockquote>
+      {lines.map((line, index) => (
+        <>
+          {index > 0 && <br />}
+          {line}
+        </>
+      ))}
+    </blockquote>
+    {source && <div class="quote-source">{source}</div>}
+  </div>
+</div>
+
+<style>
+  .quote-card {
+    background: var(--color-card-light);
+    color: var(--color-ink-black);
+    padding: 28px 32px 32px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .quote-card.dark {
+    background: var(--color-ink-black);
+    color: var(--color-canvas-white);
+  }
+
+  .toplabel {
+    font-family: var(--font-family-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #737373;
+  }
+
+  .quote-card.dark .toplabel,
+  .quote-card.dark .quote-source {
+    color: #a3a3a3;
+  }
+
+  .quote-body {
+    margin-top: auto;
+  }
+
+  blockquote {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 300;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .quote-source {
+    margin-top: 14px;
+    font-family: var(--font-family-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: #737373;
+  }
+
+  @media (max-width: 768px) {
+    .quote-card {
+      padding: 24px;
+    }
+  }
+</style>

@@ -284,8 +284,8 @@ export default function PortfolioModal({ articles = [] }: PortfolioModalProps) {
           border-radius: 8px;
           color: var(--color-ink-light, #666);
           font-size: 24px;
-          width: 40px;
-          height: 40px;
+          width: 44px;
+          height: 44px;
           cursor: pointer;
           transition: all 0.2s ease;
           display: flex;

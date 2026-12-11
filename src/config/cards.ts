@@ -1,9 +1,28 @@
 /**
  * Card Configuration Types
  */
-export type CardType = 'image' | 'text' | 'terminal' | 'stats' | 'recent';
+import type { BentoOrientation } from '../lib/bento/layout';
+
+export type CardType =
+  | 'image'
+  | 'text'
+  | 'terminal'
+  | 'stats'
+  | 'recent'
+  | 'quote'
+  | 'archive'
+  | 'now'
+  | 'now-tile'
+  | 'banner';
 export type CardVariant = 'light' | 'dark';
 export type CardSpan = 1 | 2 | 4;
+
+export interface CardPlacement {
+  col: number;
+  row: number;
+  w: 1 | 2 | 4;
+  h: 1 | 2;
+}
 
 export interface CardConfig {
   id: string;
@@ -11,6 +30,10 @@ export interface CardConfig {
   span: CardSpan;
   row?: 2; // Optional row span
   variant?: CardVariant;
+  /** Preferred cover orientation for the bento planner. */
+  orientation?: BentoOrientation;
+  /** Explicit 4-column desktop placement. When present, bypasses the auto planner. */
+  placement?: CardPlacement;
   props: Record<string, unknown>;
 }
 

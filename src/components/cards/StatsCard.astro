@@ -5,48 +5,60 @@ interface Props {
   value?: string;
 }
 
-const { label = 'Weekly Commits', title, value = 'N/A' } = Astro.props;
+const { label = 'REPO ACTIVITY', title, value = 'N/A' } = Astro.props;
 ---
 
-<div class="stats-card">
-  <div class="content">
-    <p class="label">{label}</p>
-    {title && <p class="title">{title}</p>}
-    <p class="value">{value}</p>
+<div class="stat-tile">
+  <p class="stat-label">{label}</p>
+  <div class="stat-body">
+    {title && <p class="stat-title">{title}</p>}
+    <p class="stat-value">{value}</p>
   </div>
 </div>
 
 <style>
-  .stats-card {
-    background: var(--color-canvas-white);
-    border: 1px solid #EEEEEE;
-    border-radius: 8px;
-    padding: 20px;
+  .stat-tile {
+    background: #ffffff;
+    border: 1px solid #eeeeee;
+    padding: 28px 32px 32px;
     height: 100%;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
+    justify-content: space-between;
   }
-  .content {
-    text-align: center;
-  }
-  .label {
-    font-size: 12px;
+
+  .stat-label {
+    font-family: var(--font-family-mono);
+    font-size: 9px;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--color-ink-light);
-    margin: 0 0 8px 0;
+    letter-spacing: 0.1em;
+    color: #737373;
+    margin: 0;
   }
-  .title {
-    font-size: 16px;
-    font-weight: 600;
+
+  .stat-body {
+    margin-top: auto;
+  }
+
+  .stat-title {
+    font-size: 13px;
+    font-weight: 500;
     color: var(--color-ink-black);
-    margin: 0 0 12px 0;
+    margin: 0 0 6px 0;
   }
-  .value {
+
+  .stat-value {
     font-size: 48px;
-    font-weight: 700;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.04em;
     color: var(--color-ink-black);
     margin: 0;
+  }
+
+  @media (max-width: 768px) {
+    .stat-tile {
+      padding: 24px;
+    }
   }
 </style>

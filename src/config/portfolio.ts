@@ -1,7 +1,8 @@
 import { z } from 'zod/v4';
 import type { Article } from '../lib/articles';
 import type { CardConfig } from './cards';
-import { extractFirstImage, normalizeImagePath } from '../lib/images';
+import { normalizeImagePath } from '../lib/images';
+import { coverForOrientation, getCover } from '../lib/covers';
 
 /**
  * Portfolio Configuration Schema
@@ -115,12 +116,18 @@ export function mapArticleToCard(
 ): CardConfig {
   const isFeatured = article.tags?.includes(config.featuredTag) ?? false;
 
-  // Determine image
-  const image = article.image
-    ? normalizeImagePath(article.image, article.slug)
-    : extractFirstImage(article.body, article.slug);
+  // Prefer the pre-built cover manifest. Legacy article.image values are still
+  // accepted, but body images are no longer used as covers: they are usually
+  // screenshots or diagrams with arbitrary aspect ratios.
+  const cover = getCover(article.slug);
+  const orientation = cover?.orientation ?? (article.image ? 'landscape' : 'none');
+  const image = cover
+    ? coverForOrientation(article.slug, cover.orientation)
+    : article.image
+      ? normalizeImagePath(article.image, article.slug)
+      : null;
 
-  // Determine card type
+  // Determine card type from the resolved cover.
   const cardType = image ? 'image' : 'text';
 
   // Extract meta tag (first non-Project, non-featured tag)
@@ -133,27 +140,22 @@ export function mapArticleToCard(
     ? article.date.toISOString().split('T')[0]
     : String(article.date);
 
-  // Calculate variety based on index
+  // Calculate variety based on index. The bento planner uses orientation;
+  // span/row remain for consumers that still render the simpler grid.
   let span: 1 | 2 | 4 = 1;
   let row: 2 | undefined = undefined;
   let variant: 'dark' | 'light' = 'dark';
   let finalCardType: 'image' | 'text' = cardType;
 
   if (isFeatured) {
-    // Featured: keep existing logic
     span = config.sizing.featured.span as 1 | 2 | 4;
     row = config.sizing.featured.row;
     variant = 'dark';
-    // Featured always shows image if available
-    finalCardType = cardType;
   } else if (config.variety) {
-    // Non-featured: use variety patterns
-    const { spanCycle, variantCycle, rowPatterns, imageCycle } = config.variety;
+    const { spanCycle, variantCycle, rowPatterns } = config.variety;
     span = spanCycle[index % spanCycle.length] as 1 | 2 | 4;
     variant = variantCycle[index % variantCycle.length];
     row = rowPatterns[index % rowPatterns.length];
-    // Force text-only card if imageCycle says false
-    finalCardType = imageCycle ? (imageCycle[index % imageCycle.length] ? cardType : 'text') : cardType;
   }
 
   return {
@@ -162,11 +164,14 @@ export function mapArticleToCard(
     span,
     row,
     variant,
+    orientation,
     isModalTrigger: true, // Open modal instead of navigating to article
     props: {
       title: article.title,
       body: article.excerpt,
       image: image,
+      imageAlt: cover?.alt ?? article.title,
+      coverFit: cover?.fit ?? 'cover',
       metaTag: metaTag,
       date: dateString
     }
@@ -195,7 +200,13 @@ export function mapArticlesToCards(
       return true;
     })
     .sort((a, b) => {
-      // Featured articles first
+      // Cards with a real cover lead, so the bento hero band never starts with
+      // a text-only placeholder.
+      const aHasCover = getCover(a.slug) ? 1 : 0;
+      const bHasCover = getCover(b.slug) ? 1 : 0;
+      if (aHasCover !== bHasCover) return bHasCover - aHasCover;
+
+      // Featured articles next
       const aFeatured = a.tags?.includes(config.featuredTag) ?? false;
       const bFeatured = b.tags?.includes(config.featuredTag) ?? false;
 
@@ -205,6 +216,6 @@ export function mapArticlesToCards(
       // Then by date
       return new Date(b.date).getTime() - new Date(a.date).getTime();
     })
-    .slice(0, 16) // Max 16 articles in grid (recent + stats also occupy cells)
+    .slice(0, 24) // Max 24 articles in the home bento; recent + stats are added separately
     .map((article, index) => mapArticleToCard(article, config, index));
 }

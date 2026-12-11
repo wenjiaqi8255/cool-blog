@@ -1,0 +1,90 @@
+---
+interface Props {
+  label?: string;
+  count?: string;
+  linkText?: string;
+  link?: string;
+  variant?: 'light' | 'dark';
+}
+
+const {
+  label = 'ARTICLES',
+  count = '0',
+  linkText = '全部文章',
+  link = '/articles',
+  variant = 'light'
+} = Astro.props;
+---
+
+<a href={link} class:list={['card', 'archive-card', variant]}>
+  <div class="toplabel">{label}</div>
+  <div class="big-number">{count}</div>
+  <div class="quiet-foot">
+    <span>{linkText}</span>
+    <span class="arrow-icon" aria-hidden="true">↗</span>
+  </div>
+</a>
+
+<style>
+  .archive-card {
+    background: var(--color-card-light);
+    color: var(--color-ink-black);
+    padding: 28px 32px 28px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-decoration: none;
+    transition: background-color 0.4s var(--ease-out);
+  }
+
+  .archive-card:hover {
+    background: var(--color-card-hover);
+  }
+
+  .archive-card.dark {
+    background: var(--color-ink-black);
+    color: var(--color-canvas-white);
+  }
+
+  .toplabel {
+    font-family: var(--font-family-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #737373;
+  }
+
+  .big-number {
+    font-size: 64px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    margin: auto 0;
+  }
+
+  .quiet-foot {
+    font-family: var(--font-family-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--color-ink-gray);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .arrow-icon {
+    font-size: 14px;
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  .archive-card:hover .arrow-icon {
+    transform: translate(4px, -4px);
+  }
+
+  @media (max-width: 768px) {
+    .archive-card {
+      padding: 24px;
+    }
+  }
+</style>
