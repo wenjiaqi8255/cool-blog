@@ -58,6 +58,10 @@ docs/plans/
 scripts/test-*.sh
 scripts/update-*.sh
 
+# Local project handoff and design prototype samples (not for the public repo)
+/STATUS.md
+/原型/
+
 # Local Claude config
 .claude.local.md
 .claude/settings.local.json
