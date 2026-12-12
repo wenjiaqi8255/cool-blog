@@ -5,7 +5,7 @@
 
 ## 1. 两篇文章
 
-文章正文存在 Postgres，不在仓库里。所以改稿放在 `docs/geo/articles/`，用 `scripts/geo/apply-articles.ts` 写回数据库。脚本默认 dry-run，**本轮没有写生产库**；审核后跑一次 `--apply` 才生效。
+文章正文存在 Postgres，不在仓库里。所以改稿放在 `docs/geo/articles/`，用 `scripts/geo/apply-articles.ts` 写回数据库。脚本默认 dry-run；审核后跑一次 `--apply` 才生效。**2026-12-12 23:37 已按主人批准写生产库，执行记录见第 7 节。**
 
 | 项目 | Docker 篇 | Supabase 篇 |
 |---|---|---|
@@ -141,3 +141,37 @@ DATABASE_URL=... pnpm exec tsx scripts/geo/apply-articles.ts --apply --only=supa
 - 不新增作者页。
 - 不重做 OG 图。
 - 引擎基线（豆包 / 元宝 / DeepSeek）没有自动跑；见 `docs/geo-baseline.md` 的手动记录表。
+
+## 7. 发布执行记录（2026-12-12）
+
+主人 2026-12-12 23:26 批准「直接发」（handoff #1289）。执行结果：
+
+### 写库
+
+| 文章 | id | body | excerpt | updated_at | 备份 |
+|---|---|---|---|---|---|
+| `docker-arm32-deployment` | 27 | 3,018 → 4,271 chars | 更新 | 2026-12-03 → 2026-12-12 | `.geo-backups/docker-arm32-deployment-2026-12-12T15-37-56-562Z.json` |
+| `supabase-python-auth` | 26 | 3,690 → 5,715 chars | 更新 | 2026-12-03 → 2026-12-12 | `.geo-backups/supabase-python-auth-2026-12-12T15-37-57-249Z.json` |
+
+- 写库时间：2026-12-12 23:37（UTC+8）。
+- 写库前 dry-run 与第 4 节一致（id 27、id 26）。
+- 回读：再跑一次 dry-run，两篇均 `unchanged` / `skip: nothing to write`。
+
+### 线上即时验证（文章页读库，不等部署）
+
+| 检查 | 结果 |
+|---|---|
+| `GET /articles/docker-arm32-deployment` | 200；出现「最后更新：2026-12-12」；页面 19,702 → 22,657 bytes |
+| `GET /articles/supabase-python-auth` | 200；出现「最后更新：2026-12-12」；页面 20,445 → 24,539 bytes |
+| `sitemap.xml` 两篇 `lastmod` | 均变为 `2026-12-12T00:00:00.000Z` |
+
+### 代码侧本地验证（task/63，基于 `f2e85d1`）
+
+- `pnpm test:unit`：108/108 通过。
+- `DEPLOY_PLATFORM=cloudflare PUBLIC_SITE_URL=https://blog.wenjiaqi.top PUBLIC_IS_PERSONAL_SITE=true pnpm build`：通过。
+- node adapter 本地起服逐项检查：首页 title、`/articles` title、`robots.txt` 六个爬虫块、文章 JSON-LD（`author.name=温嘉琪`、`alternateName=WEN`、`inLanguage=zh-CN`）、RSS title、sitemap 59 条，均符合预期。
+
+### 部署状态
+
+- 本轮未 push `master`、未手动 `wrangler deploy`：按任务规则留给 board land，land 后由 CI（push `master`）自动部署。
+- 因此线上 `robots.txt` 的六个爬虫块、JSON-LD 的 `alternateName`/`inLanguage`、首页与列表页 title 仍是旧版；land + push 后生效。文章正文与 sitemap 已生效（SSR 直接读库）。
