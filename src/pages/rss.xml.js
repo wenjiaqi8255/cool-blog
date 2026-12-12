@@ -1,6 +1,6 @@
 import rss from '@astrojs/rss';
 import { listPublishedArticles } from '../lib/articles';
-import { pages } from '../config/content';
+import { branding } from '../config/branding';
 
 export async function GET(context) {
   const articles = await listPublishedArticles();
@@ -14,8 +14,8 @@ export async function GET(context) {
   }));
 
   return rss({
-    title: pages.home.brandTitle,
-    description: pages.home.description,
+    title: branding.siteName,
+    description: branding.siteDescription,
     site: context.site,
     items,
     customData: '<language>zh-cn</language>',

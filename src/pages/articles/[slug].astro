@@ -79,13 +79,16 @@ const jsonLd = {
   image: `${siteOrigin}/og/${article.slug}.svg`,
   author: {
     '@type': 'Person',
-    name: pages.home.authorName || 'WEN',
+    name: pages.home.authorName || '温嘉琪',
+    alternateName: 'WEN',
   },
   publisher: {
     '@type': 'Person',
-    name: pages.home.authorName || 'WEN',
+    name: pages.home.authorName || '温嘉琪',
+    alternateName: 'WEN',
   },
   keywords: (tags ?? []).join(', '),
+  inLanguage: 'zh-CN',
 };
 const jsonLdSafe = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 ---

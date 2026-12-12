@@ -53,8 +53,8 @@ const productionBranding: BrandConfig = {
   brandTitle: '温嘉琪的博客',
   brandSubtitle: 'BUILDING SOMETHING FUN',
   footerBrand: 'WEN',
-  authorName: 'WEN',
-  authorTagline: 'Building Something Fun'
+  authorName: '温嘉琪',
+  authorTagline: 'BUILDING SOMETHING FUN'
 };
 
 /**

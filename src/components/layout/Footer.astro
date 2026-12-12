@@ -1,5 +1,6 @@
 ---
 import { pages, type PageKey } from '../../config/content';
+import { branding } from '../../config/branding';
 
 interface Props {
   currentPage?: PageKey;
@@ -35,8 +36,8 @@ const socialLinks = [
 <footer class="footer">
   <div class="footer-content">
     <div class="footer-left">
-      <span class="brand">{pageConfig.footerBrand || 'WEN'}</span>
-      <span class="copyright">{pageConfig.authorTagline || 'Building Something Fun'}</span>
+      <span class="brand">{pageConfig.footerBrand || branding.footerBrand}</span>
+      <span class="copyright">{pageConfig.authorTagline || branding.authorTagline}</span>
     </div>
 
     <div class="footer-right">

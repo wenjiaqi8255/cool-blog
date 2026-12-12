@@ -1,6 +1,7 @@
 ---
 import TabNavigation from '../interactive/TabNavigation';
 import SubscribeModal from '../interactive/SubscribeModal';
+import { branding } from '../../config/branding';
 
 interface Props {
   currentPath?: string;
@@ -8,7 +9,11 @@ interface Props {
   brandSubtitle?: string;
 }
 
-const { currentPath = '/', brandTitle = 'KERNEL_PANIC', brandSubtitle = 'ARCHITECTURE & SYSTEMS' } = Astro.props;
+const {
+  currentPath = '/',
+  brandTitle = branding.brandTitle,
+  brandSubtitle = branding.brandSubtitle
+} = Astro.props;
 ---
 
 <header class="header" id="main-header">

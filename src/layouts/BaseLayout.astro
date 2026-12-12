@@ -4,6 +4,7 @@ import '@fontsource/inter/400.css';
 import '@fontsource/jetbrains-mono/300.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '../styles/global.css';
+import { branding } from '../config/branding';
 
 interface Props {
   title?: string;
@@ -14,8 +15,8 @@ interface Props {
 }
 
 const {
-  title = 'KERNEL_PANIC / ARCHITECTURE & SYSTEMS',
-  description = 'Computing as craft — Technical writing and portfolio',
+  title = branding.siteTitle,
+  description = branding.siteDescription,
   image,
   type = 'website',
   articleDate
@@ -36,7 +37,7 @@ const ogImage = image ? new URL(image, siteUrl).href : new URL('/og/default.svg'
     <link rel="canonical" href={canonicalUrl} />
 
     <!-- Open Graph -->
-    <meta property="og:site_name" content="温嘉琪的博客" />
+    <meta property="og:site_name" content={branding.siteName} />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
